@@ -11,7 +11,7 @@ export const BrotherhoodSection: React.FC = () => {
   const [selectedIndex, setSelectedIndex] = useState<number>(0);
 
   return (
-    <section id="team" className="relative w-full py-20 sm:py-28 bg-[#030408]/85 backdrop-blur-[2px] overflow-hidden">
+    <section id="team" className="relative w-full py-20 sm:py-28 bg-[#030408]/40 backdrop-blur-[2px] overflow-hidden">
       <ScrollLightBloom>
         <Container size="wide" className="relative z-10">
           {/* Section Intro Header */}

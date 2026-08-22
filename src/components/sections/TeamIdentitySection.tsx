@@ -30,7 +30,7 @@ export const TeamIdentitySection: React.FC = () => {
   ];
 
   return (
-    <section id="story" className="relative w-full bg-[#030408]/85 backdrop-blur-[2px] py-28 sm:py-36 overflow-hidden">
+    <section id="story" className="relative w-full bg-[#030408]/35 backdrop-blur-[2px] py-28 sm:py-36 overflow-hidden">
       <ScrollLightBloom>
         <Container>
 

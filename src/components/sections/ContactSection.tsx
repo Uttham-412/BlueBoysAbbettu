@@ -24,7 +24,7 @@ export const ContactSection: React.FC = () => {
   ].filter((item) => item.href && item.href.trim().length > 0);
 
   return (
-    <section id="contact" className="relative w-full py-16 sm:py-24 md:py-28 bg-gradient-to-b from-[#030408]/85 via-[#030408]/95 to-[#030408] backdrop-blur-[2px] overflow-hidden text-white">
+    <section id="contact" className="relative w-full py-16 sm:py-24 md:py-28 bg-gradient-to-b from-[#030408]/40 via-[#030408]/65 to-[#030408]/90 backdrop-blur-[2px] overflow-hidden text-white">
       <ScrollLightBloom>
         <Container size="wide" className="relative z-10 flex flex-col items-center text-center px-4 sm:px-6">
 

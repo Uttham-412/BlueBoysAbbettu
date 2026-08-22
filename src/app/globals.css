@@ -76,6 +76,37 @@
   .focus-ring {
     @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 focus-visible:ring-offset-background;
   }
+
+  .animate-storm-drift {
+    animation: stormDrift 36s ease-in-out infinite;
+    will-change: transform;
+  }
+
+  .animate-pulse-slow {
+    animation: pulseSlow 25s ease-in-out infinite;
+    will-change: opacity;
+  }
+}
+
+@keyframes stormDrift {
+  0% {
+    transform: translate3d(-15px, -10px, 0) scale(1.04);
+  }
+  50% {
+    transform: translate3d(15px, 10px, 0) scale(1.08);
+  }
+  100% {
+    transform: translate3d(-15px, -10px, 0) scale(1.04);
+  }
+}
+
+@keyframes pulseSlow {
+  0%, 100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 0.85;
+  }
 }
 
 /* Accessibility - Reduced Motion Support */
@@ -89,3 +120,4 @@
     scroll-behavior: auto !important;
   }
 }
+
