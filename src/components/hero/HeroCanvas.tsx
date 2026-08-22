@@ -4,8 +4,6 @@ import React, { useState, useEffect, useRef } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { Emblem3D } from "./Emblem3D";
-import { CloudStormAtmosphere } from "./CloudStormAtmosphere";
-import { LightningEffect } from "./LightningEffect";
 
 function MouseCameraRig({ isMobile = false }: { isMobile?: boolean }) {
   const targetPos = useRef({ x: 0, y: 0 });
@@ -13,7 +11,6 @@ function MouseCameraRig({ isMobile = false }: { isMobile?: boolean }) {
   useEffect(() => {
     if (isMobile) return;
     const handleMouseMove = (e: MouseEvent) => {
-      // Camera parallax - emblem mesh remains 100% stable while background storm shifts
       targetPos.current.x = (e.clientX / window.innerWidth - 0.5) * 0.45;
       targetPos.current.y = -(e.clientY / window.innerHeight - 0.5) * 0.45;
     };
@@ -69,38 +66,25 @@ export const HeroCanvas: React.FC = () => {
         gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
         dpr={isMobile ? [1, 1] : isTablet ? [1, 1.5] : [1, 2]}
       >
-        <color attach="background" args={["#030408"]} />
-        <fog attach="fog" args={["#030408", 3.2, 14]} />
+        <ambientLight intensity={0.6} color="#001845" />
 
-        {/* Midnight Blue Ambient Base Lighting */}
-        <ambientLight intensity={0.5} color="#001845" />
-
-        {/* Directional Royal Blue Illumination Source */}
         <directionalLight
           position={[4, 5, 3]}
           intensity={2.2}
           color="#1D4ED8"
         />
 
-        {/* Subtle Warm Gold Accent Illumination (Behind) */}
         <directionalLight
           position={[-4, 2, -2]}
           intensity={0.7}
           color="#F59E0B"
         />
 
-        {/* Camera Parallax Rig */}
         <MouseCameraRig isMobile={isMobile} />
 
-        {/* Photorealistic Volumetric Storm Clouds */}
-        <CloudStormAtmosphere isMobile={isMobile} isTablet={isTablet} />
-
-        {/* Distant Electric Blue Lightning Flashes */}
-        <LightningEffect isMobile={isMobile} />
-
-        {/* Stable Emblem Mesh Centerpiece */}
         <Emblem3D isMobile={isMobile} />
       </Canvas>
     </div>
   );
 };
+

@@ -4,8 +4,8 @@ import { HeroContent } from "./HeroContent";
 
 export const Hero: React.FC = () => {
   return (
-    <section className="relative w-full h-screen min-h-[620px] overflow-hidden bg-[#030408]">
-      {/* 3D Atmospheric Deep Blue Storm Canvas */}
+    <section className="relative w-full h-screen min-h-[620px] overflow-hidden bg-transparent z-10">
+      {/* 3D Emblem Canvas */}
       <HeroCanvas />
 
       {/* Foreground Editorial Overlay */}
@@ -13,3 +13,4 @@ export const Hero: React.FC = () => {
     </section>
   );
 };
+

@@ -10,23 +10,47 @@ export const Header: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeLink, setActiveLink] = useState("Story");
 
+  const navLinks = [
+    { name: "Story", href: "#story" },
+    { name: "Team", href: "#team" },
+    { name: "Achievements", href: "#achievements" },
+    { name: "Contact", href: "#contact" },
+  ];
+
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 30);
     };
 
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+    window.addEventListener("scroll", handleScroll, { passive: true });
 
-  const navLinks = [
-    { name: "Team", href: "#team" },
-    { name: "Story", href: "#story" },
-    { name: "Achievements", href: "#achievements" },
-    { name: "Memories", href: "#memories" },
-    { name: "Events", href: "#events" },
-    { name: "Contact", href: "#contact" },
-  ];
+    // IntersectionObserver to auto-update active nav link on scroll
+    const sections = navLinks
+      .map((link) => document.querySelector(link.href))
+      .filter((el): el is Element => el !== null);
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const id = entry.target.getAttribute("id");
+            const matchingLink = navLinks.find((l) => l.href === `#${id}`);
+            if (matchingLink) {
+              setActiveLink(matchingLink.name);
+            }
+          }
+        });
+      },
+      { threshold: 0.3 }
+    );
+
+    sections.forEach((sec) => observer.observe(sec));
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      sections.forEach((sec) => observer.unobserve(sec));
+    };
+  }, []);
 
   return (
     <header
@@ -67,10 +91,13 @@ export const Header: React.FC = () => {
                   className="relative text-xs font-mono uppercase tracking-widest text-content-secondary hover:text-white transition-colors py-1 focus-ring"
                 >
                   {link.name}
-                  {/* Active Link Warm Gold Underline Bar */}
-                  {isActive && (
-                    <span className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#F59E0B] rounded-full" />
-                  )}
+                  {/* Active Link Warm Gold Underline Bar with Smooth Transition */}
+                  <span
+                    className={cn(
+                      "absolute bottom-0 left-0 right-0 h-[2px] bg-[#F59E0B] rounded-full transition-all duration-300 ease-out",
+                      isActive ? "opacity-100 scale-x-100" : "opacity-0 scale-x-0"
+                    )}
+                  />
                 </a>
               );
             })}

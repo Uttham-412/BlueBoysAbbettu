@@ -4,8 +4,10 @@ import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import { Container } from "../layout/Container";
 import { CONTACT_DATA } from "@/data/contact";
+import { ScrollLightBloom } from "@/components/effects/ScrollLightBloom";
 
 export const ContactSection: React.FC = () => {
+
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
@@ -22,11 +24,10 @@ export const ContactSection: React.FC = () => {
   ].filter((item) => item.href && item.href.trim().length > 0);
 
   return (
-    <section id="contact" className="relative w-full py-16 sm:py-24 md:py-28 bg-[#030408] overflow-hidden text-white">
-      {/* Subtle Royal Blue Atmospheric Glow Behind Central Content */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[320px] h-[320px] sm:w-[480px] sm:h-[480px] rounded-full bg-blue-600/10 blur-[100px] pointer-events-none" />
+    <section id="contact" className="relative w-full py-16 sm:py-24 md:py-28 bg-gradient-to-b from-[#030408]/85 via-[#030408]/95 to-[#030408] backdrop-blur-[2px] overflow-hidden text-white">
+      <ScrollLightBloom>
+        <Container size="wide" className="relative z-10 flex flex-col items-center text-center px-4 sm:px-6">
 
-      <Container size="wide" className="relative z-10 flex flex-col items-center text-center px-4 sm:px-6">
         {/* 1. OFFICIAL LOGO */}
         <div
           className={`transition-all duration-700 motion-reduce:transition-opacity motion-reduce:transform-none ${
@@ -123,6 +124,8 @@ export const ContactSection: React.FC = () => {
           </div>
         </footer>
       </Container>
+      </ScrollLightBloom>
     </section>
   );
 };
+

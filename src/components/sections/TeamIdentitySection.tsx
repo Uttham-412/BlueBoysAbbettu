@@ -5,6 +5,8 @@ import { motion } from "framer-motion";
 import { Container } from "@/components/layout/Container";
 import { Users, Trophy, MapPin } from "lucide-react";
 
+import { ScrollLightBloom } from "@/components/effects/ScrollLightBloom";
+
 export const TeamIdentitySection: React.FC = () => {
   const identityPillars = [
     {
@@ -28,11 +30,10 @@ export const TeamIdentitySection: React.FC = () => {
   ];
 
   return (
-    <section id="identity" className="relative w-full bg-[#030509] py-28 sm:py-36 overflow-hidden">
-      {/* Background Lighting Accent */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-96 bg-gradient-to-b from-blue-950/20 via-blue-900/10 to-transparent pointer-events-none" />
+    <section id="story" className="relative w-full bg-[#030408]/85 backdrop-blur-[2px] py-28 sm:py-36 overflow-hidden">
+      <ScrollLightBloom>
+        <Container>
 
-      <Container>
         {/* Section Headline */}
         <div className="flex flex-col items-center text-center max-w-4xl mx-auto mb-20">
           <motion.span
@@ -117,6 +118,8 @@ export const TeamIdentitySection: React.FC = () => {
           </div>
         </motion.div>
       </Container>
+      </ScrollLightBloom>
     </section>
   );
 };
+
