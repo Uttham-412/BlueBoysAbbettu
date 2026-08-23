@@ -21,6 +21,7 @@ export const PhotoLightbox: React.FC<PhotoLightboxProps> = ({
   onNavigate,
 }) => {
   const total = memories ? memories.length : 0;
+  // Always guarantee a valid memory object from the array
   const safeIndex = total > 0 ? Math.max(0, Math.min(currentIndex, total - 1)) : 0;
   const current = memories && memories[safeIndex] ? memories[safeIndex] : null;
 
@@ -156,11 +157,11 @@ export const PhotoLightbox: React.FC<PhotoLightboxProps> = ({
         </button>
       </div>
 
-      {/* MAIN CENTER IMAGE FRAME */}
+      {/* MAIN CENTER IMAGE FRAME WITH CONCRETE MIN-HEIGHT */}
       <div
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
-        className="relative z-20 w-full flex-1 max-h-[75vh] sm:max-h-[80vh] my-auto flex items-center justify-center touch-pan-y pointer-events-auto overflow-hidden"
+        className="relative z-20 w-full flex-1 min-h-[60vh] max-h-[75vh] sm:max-h-[80vh] my-auto flex items-center justify-center touch-pan-y pointer-events-auto"
       >
         {/* Left Side Mobile Tap Zone */}
         <div
@@ -176,19 +177,15 @@ export const PhotoLightbox: React.FC<PhotoLightboxProps> = ({
           aria-label="Next photo tap zone"
         />
 
-        {/* Photograph Container */}
-        <div
+        {/* Direct HTML5 Photograph Rendering with Guaranteed Dimensions */}
+        <img
+          src={current.image}
+          alt={`Blue Boys Abbettu memory photograph ${safeIndex + 1}`}
           className={cn(
-            "relative w-full h-full flex items-center justify-center transition-opacity duration-200 ease-out",
+            "max-h-[72vh] sm:max-h-[78vh] max-w-[92vw] sm:max-w-[85vw] w-auto h-auto object-contain drop-shadow-2xl rounded-sm select-none pointer-events-auto relative z-10 transition-opacity duration-150 ease-out",
             isChanging ? "opacity-0" : "opacity-100"
           )}
-        >
-          <img
-            src={current.image}
-            alt={`Blue Boys Abbettu memory photograph ${safeIndex + 1}`}
-            className="max-h-[72vh] sm:max-h-[78vh] max-w-[95vw] sm:max-w-[85vw] w-auto h-auto object-contain drop-shadow-2xl rounded-sm select-none pointer-events-auto"
-          />
-        </div>
+        />
       </div>
 
       {/* LEFT / RIGHT FLOATING NAVIGATION BUTTONS (DESKTOP) */}
