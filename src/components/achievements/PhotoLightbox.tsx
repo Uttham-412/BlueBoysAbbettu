@@ -25,8 +25,14 @@ export const PhotoLightbox: React.FC<PhotoLightboxProps> = ({
 
   const [touchStartX, setTouchStartX] = useState<number | null>(null);
   const [isChanging, setIsChanging] = useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
   const filmStripRef = useRef<HTMLDivElement>(null);
   const activeThumbRef = useRef<HTMLButtonElement>(null);
+
+  // Reset loading state when photo index changes
+  useEffect(() => {
+    setIsLoading(true);
+  }, [currentIndex]);
 
   const changePhoto = useCallback(
     (newIndex: number) => {
@@ -118,23 +124,23 @@ export const PhotoLightbox: React.FC<PhotoLightboxProps> = ({
       {/* Background Click to Close */}
       <div className="absolute inset-0 z-0" onClick={onClose} />
 
-      {/* TOP CONTROLS BAR (Mobile & Desktop) */}
+      {/* TOP CONTROLS BAR */}
       <div className="relative z-30 w-full flex items-center justify-between pointer-events-auto px-1 sm:px-2 pt-1 pb-2">
         {/* Left: Back Button */}
         <button
           type="button"
           onClick={onClose}
-          className="flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/15 border border-white/15 text-white font-mono text-xs uppercase tracking-wider backdrop-blur-md transition-colors focus-ring cursor-pointer"
+          className="flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 rounded-full bg-white/[0.08] hover:bg-white/20 border border-white/20 text-white font-mono text-xs uppercase tracking-wider backdrop-blur-md transition-colors focus-ring cursor-pointer"
           aria-label="Back to Memories Archive"
         >
           <svg className="w-3.5 h-3.5 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
           </svg>
-          <span className="font-semibold text-white/90">BACK</span>
+          <span className="font-semibold text-white">BACK</span>
         </button>
 
         {/* Center: Counter Indicator */}
-        <div className="flex items-center gap-2 bg-black/60 px-4 py-1.5 rounded-full border border-white/10 backdrop-blur-md">
+        <div className="flex items-center gap-2 bg-black/70 px-4 py-1.5 rounded-full border border-white/15 backdrop-blur-md">
           <span className="font-mono text-xs sm:text-sm font-semibold tracking-widest text-[#F59E0B]">
             {formatNumber(currentIndex + 1)}
           </span>
@@ -148,38 +154,45 @@ export const PhotoLightbox: React.FC<PhotoLightboxProps> = ({
         <button
           type="button"
           onClick={onClose}
-          className="flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/[0.06] hover:bg-white/15 border border-white/15 text-white/80 hover:text-white transition-colors focus-ring cursor-pointer"
+          className="flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/[0.08] hover:bg-white/20 border border-white/20 text-white/90 hover:text-white transition-colors focus-ring cursor-pointer"
           aria-label="Close photo viewer"
         >
           <span className="text-[#F59E0B] text-lg leading-none">×</span>
         </button>
       </div>
 
-      {/* MAIN CENTER IMAGE FRAME WITH SAFE VIEWPORT FIT */}
+      {/* MAIN CENTER IMAGE FRAME WITH EXPLICIT VIEWPORT HEIGHT */}
       <div
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
-        className="relative z-20 w-full flex-1 max-h-[78vh] sm:max-h-[82vh] my-1 sm:my-3 flex items-center justify-center touch-pan-y"
+        className="relative z-20 w-full max-w-5xl h-[68vh] sm:h-[78vh] my-auto flex items-center justify-center touch-pan-y pointer-events-auto"
       >
-        {/* Left Side Tap Zone */}
+        {/* Subtle Loading Spinner Indicator while image loads */}
+        {isLoading && (
+          <div className="absolute inset-0 flex items-center justify-center z-10">
+            <div className="w-8 h-8 rounded-full border-2 border-blue-500/30 border-t-[#F59E0B] animate-spin" />
+          </div>
+        )}
+
+        {/* Left Side Mobile Tap Zone */}
         <div
           onClick={handlePrev}
-          className="absolute left-0 top-0 bottom-0 w-[35%] z-20 cursor-pointer sm:hidden"
+          className="absolute left-0 top-0 bottom-0 w-[30%] z-20 cursor-pointer sm:hidden"
           aria-label="Previous photo tap zone"
         />
 
-        {/* Right Side Tap Zone */}
+        {/* Right Side Mobile Tap Zone */}
         <div
           onClick={handleNext}
-          className="absolute right-0 top-0 bottom-0 w-[35%] z-20 cursor-pointer sm:hidden"
+          className="absolute right-0 top-0 bottom-0 w-[30%] z-20 cursor-pointer sm:hidden"
           aria-label="Next photo tap zone"
         />
 
-        {/* Photograph Display */}
+        {/* Photograph Container */}
         <div
           className={cn(
-            "relative w-full h-full flex items-center justify-center transition-all duration-300 ease-out pointer-events-auto",
-            isChanging ? "opacity-0 scale-[0.985] translate-x-2" : "opacity-100 scale-100 translate-x-0"
+            "relative w-full h-full flex items-center justify-center transition-all duration-300 ease-out",
+            isChanging ? "opacity-0 scale-[0.985]" : "opacity-100 scale-100"
           )}
         >
           <Image
@@ -188,6 +201,8 @@ export const PhotoLightbox: React.FC<PhotoLightboxProps> = ({
             fill
             sizes="(max-width: 768px) 100vw, 1200px"
             priority
+            unoptimized
+            onLoad={() => setIsLoading(false)}
             className="object-contain drop-shadow-2xl"
           />
         </div>
@@ -197,7 +212,7 @@ export const PhotoLightbox: React.FC<PhotoLightboxProps> = ({
       <button
         type="button"
         onClick={handlePrev}
-        className="absolute left-5 top-1/2 -translate-y-1/2 z-30 hidden sm:flex items-center justify-center w-12 h-12 rounded-full bg-black/60 hover:bg-black/90 border border-white/20 text-white transition-all focus-ring cursor-pointer"
+        className="absolute left-5 top-1/2 -translate-y-1/2 z-30 hidden sm:flex items-center justify-center w-12 h-12 rounded-full bg-black/70 hover:bg-black/90 border border-white/20 text-white transition-all focus-ring cursor-pointer"
         aria-label="Previous photograph"
       >
         <svg className="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -208,7 +223,7 @@ export const PhotoLightbox: React.FC<PhotoLightboxProps> = ({
       <button
         type="button"
         onClick={handleNext}
-        className="absolute right-5 top-1/2 -translate-y-1/2 z-30 hidden sm:flex items-center justify-center w-12 h-12 rounded-full bg-black/60 hover:bg-black/90 border border-white/20 text-white transition-all focus-ring cursor-pointer"
+        className="absolute right-5 top-1/2 -translate-y-1/2 z-30 hidden sm:flex items-center justify-center w-12 h-12 rounded-full bg-black/70 hover:bg-black/90 border border-white/20 text-white transition-all focus-ring cursor-pointer"
         aria-label="Next photograph"
       >
         <svg className="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -234,7 +249,7 @@ export const PhotoLightbox: React.FC<PhotoLightboxProps> = ({
       <div className="hidden sm:block relative z-30 w-full max-w-4xl mx-auto pt-1 pointer-events-auto">
         <div
           ref={filmStripRef}
-          className="w-full overflow-x-auto py-2 px-2 no-scrollbar scroll-smooth focus-ring rounded-xl bg-black/40 border border-white/10 backdrop-blur-md"
+          className="w-full overflow-x-auto py-2 px-2 no-scrollbar scroll-smooth focus-ring rounded-xl bg-black/50 border border-white/10 backdrop-blur-md"
         >
           <div className="flex items-center justify-start sm:justify-center min-w-max mx-auto gap-2">
             {memories.map((mem, idx) => {
