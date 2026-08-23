@@ -14,11 +14,11 @@ export interface MemoriesSectionConfig {
 }
 
 export const MEMORIES_CONFIG: MemoriesSectionConfig = {
-  label: "THE ARCHIVE",
+  label: "THE BB World",
   title: "MOMENTS THAT MADE US.",
   supportingText: "Every moment, every celebration, every memory — part of the story we built together.",
-  openButtonText: "[ ENTER THE ARCHIVE ]",
-  closeButtonText: "CLOSE ARCHIVE",
+  openButtonText: "[ ENTER THE BB World ]",
+  closeButtonText: "CLOSE BB World",
   audioPath: "/assets/audio/memories.mp3",
 };
 

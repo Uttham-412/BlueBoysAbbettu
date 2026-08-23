@@ -24,16 +24,29 @@ export const PhotoLightbox: React.FC<PhotoLightboxProps> = ({
   const total = memories.length;
 
   const [touchStartX, setTouchStartX] = useState<number | null>(null);
+  const [isChanging, setIsChanging] = useState<boolean>(false);
   const filmStripRef = useRef<HTMLDivElement>(null);
   const activeThumbRef = useRef<HTMLButtonElement>(null);
 
+  const changePhoto = useCallback(
+    (newIndex: number) => {
+      if (isChanging) return;
+      setIsChanging(true);
+      setTimeout(() => {
+        onNavigate(newIndex);
+        setIsChanging(false);
+      }, 150);
+    },
+    [isChanging, onNavigate]
+  );
+
   const handlePrev = useCallback(() => {
-    onNavigate((currentIndex - 1 + total) % total);
-  }, [currentIndex, total, onNavigate]);
+    changePhoto((currentIndex - 1 + total) % total);
+  }, [currentIndex, total, changePhoto]);
 
   const handleNext = useCallback(() => {
-    onNavigate((currentIndex + 1) % total);
-  }, [currentIndex, total, onNavigate]);
+    changePhoto((currentIndex + 1) % total);
+  }, [currentIndex, total, changePhoto]);
 
   // Touch Swipe Handling for Mobile
   const handleTouchStart = (e: React.TouchEvent) => {
@@ -44,7 +57,7 @@ export const PhotoLightbox: React.FC<PhotoLightboxProps> = ({
     if (touchStartX === null) return;
     const touchEndX = e.changedTouches[0].clientX;
     const diffX = touchEndX - touchStartX;
-    const threshold = 40;
+    const threshold = 40; // 40px swipe threshold
 
     if (diffX < -threshold) {
       handleNext();
@@ -53,6 +66,18 @@ export const PhotoLightbox: React.FC<PhotoLightboxProps> = ({
     }
     setTouchStartX(null);
   };
+
+  // Lock body scroll when lightbox modal is open
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "";
+    }
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [isOpen]);
 
   // Keyboard Navigation & Esc key listener
   useEffect(() => {
@@ -68,7 +93,7 @@ export const PhotoLightbox: React.FC<PhotoLightboxProps> = ({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isOpen, onClose, handlePrev, handleNext]);
 
-  // Auto-scroll active thumbnail into view inside film-strip container
+  // Auto-scroll active thumbnail into view inside desktop film-strip container
   useEffect(() => {
     if (isOpen && activeThumbRef.current && filmStripRef.current) {
       const container = filmStripRef.current;
@@ -81,10 +106,11 @@ export const PhotoLightbox: React.FC<PhotoLightboxProps> = ({
   if (!isOpen || !current) return null;
 
   const formatNumber = (num: number) => (num < 10 ? `0${num}` : `${num}`);
+  const progressPercent = Math.min(100, Math.max(0, ((currentIndex + 1) / total) * 100));
 
   return (
     <div
-      className="fixed inset-0 z-50 flex flex-col items-center justify-between bg-black/95 backdrop-blur-xl p-3 sm:p-6 animate-in fade-in duration-300 select-none overflow-hidden"
+      className="fixed inset-0 z-50 flex flex-col items-center justify-between bg-gradient-to-b from-[#030408] via-[#050C1B]/95 to-[#030408] backdrop-blur-2xl p-3 sm:p-6 animate-in fade-in duration-300 select-none overflow-hidden"
       role="dialog"
       aria-label="Full-screen Memory Photo Viewer"
       aria-modal="true"
@@ -92,49 +118,89 @@ export const PhotoLightbox: React.FC<PhotoLightboxProps> = ({
       {/* Background Click to Close */}
       <div className="absolute inset-0 z-0" onClick={onClose} />
 
-      {/* Top Controls Bar */}
-      <div className="relative z-20 w-full flex items-center justify-between pointer-events-auto">
-        {/* Minimal Counter */}
-        <span className="font-mono text-xs sm:text-sm font-semibold tracking-widest text-[#F59E0B] bg-black/60 px-3.5 py-1.5 rounded-full border border-white/10 backdrop-blur-md">
-          {formatNumber(currentIndex + 1)} / {formatNumber(total)}
-        </span>
-
-        {/* Close Button */}
+      {/* TOP CONTROLS BAR (Mobile & Desktop) */}
+      <div className="relative z-30 w-full flex items-center justify-between pointer-events-auto px-1 sm:px-2 pt-1 pb-2">
+        {/* Left: Back Button */}
         <button
           type="button"
           onClick={onClose}
-          className="flex items-center gap-2 px-4 py-1.5 rounded-full bg-black/60 border border-white/20 text-white/80 hover:text-white font-mono text-xs uppercase tracking-wider backdrop-blur-md transition-colors focus-ring cursor-pointer"
+          className="flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/15 border border-white/15 text-white font-mono text-xs uppercase tracking-wider backdrop-blur-md transition-colors focus-ring cursor-pointer"
+          aria-label="Back to Memories Archive"
+        >
+          <svg className="w-3.5 h-3.5 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+          </svg>
+          <span className="font-semibold text-white/90">BACK</span>
+        </button>
+
+        {/* Center: Counter Indicator */}
+        <div className="flex items-center gap-2 bg-black/60 px-4 py-1.5 rounded-full border border-white/10 backdrop-blur-md">
+          <span className="font-mono text-xs sm:text-sm font-semibold tracking-widest text-[#F59E0B]">
+            {formatNumber(currentIndex + 1)}
+          </span>
+          <span className="font-mono text-xs text-white/40">/</span>
+          <span className="font-mono text-xs sm:text-sm font-medium tracking-widest text-white/70">
+            {formatNumber(total)}
+          </span>
+        </div>
+
+        {/* Right: Close Button */}
+        <button
+          type="button"
+          onClick={onClose}
+          className="flex items-center justify-center w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-white/[0.06] hover:bg-white/15 border border-white/15 text-white/80 hover:text-white transition-colors focus-ring cursor-pointer"
           aria-label="Close photo viewer"
         >
-          <span>CLOSE</span>
-          <span className="text-[#F59E0B] text-base leading-none">×</span>
+          <span className="text-[#F59E0B] text-lg leading-none">×</span>
         </button>
       </div>
 
-      {/* Main Center Image Frame */}
+      {/* MAIN CENTER IMAGE FRAME WITH SAFE VIEWPORT FIT */}
       <div
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
-        className="relative z-10 w-full max-w-5xl flex-1 my-2 sm:my-4 flex items-center justify-center touch-pan-y"
+        className="relative z-20 w-full flex-1 max-h-[78vh] sm:max-h-[82vh] my-1 sm:my-3 flex items-center justify-center touch-pan-y"
       >
-        <Image
-          src={current.image}
-          alt="Blue Boys Abbettu memory photograph"
-          fill
-          sizes="(max-width: 1200px) 100vw, 1200px"
-          priority
-          className="object-contain drop-shadow-2xl transition-all duration-300 pointer-events-auto"
+        {/* Left Side Tap Zone */}
+        <div
+          onClick={handlePrev}
+          className="absolute left-0 top-0 bottom-0 w-[35%] z-20 cursor-pointer sm:hidden"
+          aria-label="Previous photo tap zone"
         />
+
+        {/* Right Side Tap Zone */}
+        <div
+          onClick={handleNext}
+          className="absolute right-0 top-0 bottom-0 w-[35%] z-20 cursor-pointer sm:hidden"
+          aria-label="Next photo tap zone"
+        />
+
+        {/* Photograph Display */}
+        <div
+          className={cn(
+            "relative w-full h-full flex items-center justify-center transition-all duration-300 ease-out pointer-events-auto",
+            isChanging ? "opacity-0 scale-[0.985] translate-x-2" : "opacity-100 scale-100 translate-x-0"
+          )}
+        >
+          <Image
+            src={current.image}
+            alt={`Blue Boys Abbettu memory photograph ${currentIndex + 1}`}
+            fill
+            sizes="(max-width: 768px) 100vw, 1200px"
+            priority
+            className="object-contain drop-shadow-2xl"
+          />
+        </div>
       </div>
 
-      {/* Left / Right Floating Navigation Buttons (Desktop) */}
+      {/* LEFT / RIGHT FLOATING NAVIGATION BUTTONS (DESKTOP) */}
       <button
         type="button"
         onClick={handlePrev}
-        className="absolute left-4 top-1/2 -translate-y-1/2 z-20 hidden sm:flex items-center justify-center w-12 h-12 rounded-full bg-black/60 hover:bg-black/90 border border-white/20 text-white transition-all focus-ring cursor-pointer"
+        className="absolute left-5 top-1/2 -translate-y-1/2 z-30 hidden sm:flex items-center justify-center w-12 h-12 rounded-full bg-black/60 hover:bg-black/90 border border-white/20 text-white transition-all focus-ring cursor-pointer"
         aria-label="Previous photograph"
       >
-        <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <svg className="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
         </svg>
       </button>
@@ -142,16 +208,30 @@ export const PhotoLightbox: React.FC<PhotoLightboxProps> = ({
       <button
         type="button"
         onClick={handleNext}
-        className="absolute right-4 top-1/2 -translate-y-1/2 z-20 hidden sm:flex items-center justify-center w-12 h-12 rounded-full bg-black/60 hover:bg-black/90 border border-white/20 text-white transition-all focus-ring cursor-pointer"
+        className="absolute right-5 top-1/2 -translate-y-1/2 z-30 hidden sm:flex items-center justify-center w-12 h-12 rounded-full bg-black/60 hover:bg-black/90 border border-white/20 text-white transition-all focus-ring cursor-pointer"
         aria-label="Next photograph"
       >
-        <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <svg className="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
         </svg>
       </button>
 
-      {/* Bottom Film-Strip Thumbnail Navigator */}
-      <div className="relative z-20 w-full max-w-4xl mx-auto pt-2 pointer-events-auto">
+      {/* MOBILE MINIMAL PROGRESS BAR & SWIPE PROMPT (HIDDEN ON DESKTOP) */}
+      <div className="sm:hidden relative z-30 w-full flex flex-col items-center justify-center gap-1.5 py-1.5 pointer-events-auto">
+        {/* Subtle Warm Gold to Blue Progress Bar */}
+        <div className="w-36 h-1 rounded-full bg-white/10 overflow-hidden">
+          <div
+            className="h-full bg-gradient-to-r from-[#F59E0B] via-blue-500 to-[#3B82F6] transition-all duration-300 ease-out"
+            style={{ width: `${progressPercent}%` }}
+          />
+        </div>
+        <span className="font-mono text-[9px] uppercase tracking-[0.25em] text-content-muted font-medium">
+          SWIPE TO EXPLORE
+        </span>
+      </div>
+
+      {/* DESKTOP BOTTOM FILM-STRIP THUMBNAIL NAVIGATOR (HIDDEN ON MOBILE) */}
+      <div className="hidden sm:block relative z-30 w-full max-w-4xl mx-auto pt-1 pointer-events-auto">
         <div
           ref={filmStripRef}
           className="w-full overflow-x-auto py-2 px-2 no-scrollbar scroll-smooth focus-ring rounded-xl bg-black/40 border border-white/10 backdrop-blur-md"
@@ -164,7 +244,7 @@ export const PhotoLightbox: React.FC<PhotoLightboxProps> = ({
                   key={mem.id}
                   ref={isSelected ? activeThumbRef : null}
                   type="button"
-                  onClick={() => onNavigate(idx)}
+                  onClick={() => changePhoto(idx)}
                   className={cn(
                     "relative flex-shrink-0 w-12 h-12 sm:w-14 sm:h-14 rounded-lg overflow-hidden border transition-all duration-300 focus-ring cursor-pointer",
                     isSelected
