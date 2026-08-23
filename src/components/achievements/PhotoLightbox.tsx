@@ -20,39 +20,35 @@ export const PhotoLightbox: React.FC<PhotoLightboxProps> = ({
   onClose,
   onNavigate,
 }) => {
-  const current = memories[currentIndex];
   const total = memories.length;
+  // Always guarantee a valid memory object
+  const safeIndex = total > 0 ? Math.max(0, Math.min(currentIndex, total - 1)) : 0;
+  const current = memories[safeIndex] || memories[0];
 
   const [touchStartX, setTouchStartX] = useState<number | null>(null);
   const [isChanging, setIsChanging] = useState<boolean>(false);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
   const filmStripRef = useRef<HTMLDivElement>(null);
   const activeThumbRef = useRef<HTMLButtonElement>(null);
 
-  // Reset loading state when photo index changes
-  useEffect(() => {
-    setIsLoading(true);
-  }, [currentIndex]);
-
   const changePhoto = useCallback(
     (newIndex: number) => {
-      if (isChanging) return;
+      if (isChanging || total === 0) return;
       setIsChanging(true);
       setTimeout(() => {
         onNavigate(newIndex);
         setIsChanging(false);
-      }, 150);
+      }, 120);
     },
-    [isChanging, onNavigate]
+    [isChanging, total, onNavigate]
   );
 
   const handlePrev = useCallback(() => {
-    changePhoto((currentIndex - 1 + total) % total);
-  }, [currentIndex, total, changePhoto]);
+    changePhoto((safeIndex - 1 + total) % total);
+  }, [safeIndex, total, changePhoto]);
 
   const handleNext = useCallback(() => {
-    changePhoto((currentIndex + 1) % total);
-  }, [currentIndex, total, changePhoto]);
+    changePhoto((safeIndex + 1) % total);
+  }, [safeIndex, total, changePhoto]);
 
   // Touch Swipe Handling for Mobile
   const handleTouchStart = (e: React.TouchEvent) => {
@@ -107,16 +103,16 @@ export const PhotoLightbox: React.FC<PhotoLightboxProps> = ({
       const scrollLeft = thumb.offsetLeft - container.clientWidth / 2 + thumb.clientWidth / 2;
       container.scrollTo({ left: Math.max(0, scrollLeft), behavior: "smooth" });
     }
-  }, [isOpen, currentIndex]);
+  }, [isOpen, safeIndex]);
 
-  if (!isOpen || !current) return null;
+  if (!isOpen || !current || !current.image) return null;
 
   const formatNumber = (num: number) => (num < 10 ? `0${num}` : `${num}`);
-  const progressPercent = Math.min(100, Math.max(0, ((currentIndex + 1) / total) * 100));
+  const progressPercent = Math.min(100, Math.max(0, ((safeIndex + 1) / total) * 100));
 
   return (
     <div
-      className="fixed inset-0 z-50 flex flex-col items-center justify-between bg-gradient-to-b from-[#030408] via-[#050C1B]/95 to-[#030408] backdrop-blur-2xl p-3 sm:p-6 animate-in fade-in duration-300 select-none overflow-hidden"
+      className="fixed inset-0 z-50 flex flex-col items-center justify-between bg-gradient-to-b from-[#030408] via-[#050C1B]/95 to-[#030408] backdrop-blur-2xl p-3 sm:p-6 animate-in fade-in duration-200 select-none overflow-hidden"
       role="dialog"
       aria-label="Full-screen Memory Photo Viewer"
       aria-modal="true"
@@ -142,7 +138,7 @@ export const PhotoLightbox: React.FC<PhotoLightboxProps> = ({
         {/* Center: Counter Indicator */}
         <div className="flex items-center gap-2 bg-black/70 px-4 py-1.5 rounded-full border border-white/15 backdrop-blur-md">
           <span className="font-mono text-xs sm:text-sm font-semibold tracking-widest text-[#F59E0B]">
-            {formatNumber(currentIndex + 1)}
+            {formatNumber(safeIndex + 1)}
           </span>
           <span className="font-mono text-xs text-white/40">/</span>
           <span className="font-mono text-xs sm:text-sm font-medium tracking-widest text-white/70">
@@ -161,49 +157,37 @@ export const PhotoLightbox: React.FC<PhotoLightboxProps> = ({
         </button>
       </div>
 
-      {/* MAIN CENTER IMAGE FRAME WITH EXPLICIT VIEWPORT HEIGHT */}
+      {/* MAIN CENTER IMAGE FRAME WITH DIRECT <img> TO GUARANTEE ZERO COLLAPSE */}
       <div
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
-        className="relative z-20 w-full max-w-5xl h-[68vh] sm:h-[78vh] my-auto flex items-center justify-center touch-pan-y pointer-events-auto"
+        className="relative z-20 w-full flex-1 max-h-[75vh] sm:max-h-[80vh] my-auto flex items-center justify-center touch-pan-y pointer-events-auto overflow-hidden"
       >
-        {/* Subtle Loading Spinner Indicator while image loads */}
-        {isLoading && (
-          <div className="absolute inset-0 flex items-center justify-center z-10">
-            <div className="w-8 h-8 rounded-full border-2 border-blue-500/30 border-t-[#F59E0B] animate-spin" />
-          </div>
-        )}
-
         {/* Left Side Mobile Tap Zone */}
         <div
           onClick={handlePrev}
-          className="absolute left-0 top-0 bottom-0 w-[30%] z-20 cursor-pointer sm:hidden"
+          className="absolute left-0 top-0 bottom-0 w-[30%] z-30 cursor-pointer sm:hidden"
           aria-label="Previous photo tap zone"
         />
 
         {/* Right Side Mobile Tap Zone */}
         <div
           onClick={handleNext}
-          className="absolute right-0 top-0 bottom-0 w-[30%] z-20 cursor-pointer sm:hidden"
+          className="absolute right-0 top-0 bottom-0 w-[30%] z-30 cursor-pointer sm:hidden"
           aria-label="Next photo tap zone"
         />
 
         {/* Photograph Container */}
         <div
           className={cn(
-            "relative w-full h-full flex items-center justify-center transition-all duration-300 ease-out",
+            "relative w-full h-full flex items-center justify-center transition-all duration-200 ease-out",
             isChanging ? "opacity-0 scale-[0.985]" : "opacity-100 scale-100"
           )}
         >
-          <Image
+          <img
             src={current.image}
-            alt={`Blue Boys Abbettu memory photograph ${currentIndex + 1}`}
-            fill
-            sizes="(max-width: 768px) 100vw, 1200px"
-            priority
-            unoptimized
-            onLoad={() => setIsLoading(false)}
-            className="object-contain drop-shadow-2xl"
+            alt={`Blue Boys Abbettu memory photograph ${safeIndex + 1}`}
+            className="max-h-[75vh] sm:max-h-[80vh] max-w-full w-auto h-auto object-contain drop-shadow-2xl rounded-sm"
           />
         </div>
       </div>
@@ -253,7 +237,7 @@ export const PhotoLightbox: React.FC<PhotoLightboxProps> = ({
         >
           <div className="flex items-center justify-start sm:justify-center min-w-max mx-auto gap-2">
             {memories.map((mem, idx) => {
-              const isSelected = idx === currentIndex;
+              const isSelected = idx === safeIndex;
               return (
                 <button
                   key={mem.id}
