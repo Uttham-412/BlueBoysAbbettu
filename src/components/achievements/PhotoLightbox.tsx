@@ -21,7 +21,7 @@ export const PhotoLightbox: React.FC<PhotoLightboxProps> = ({
   onNavigate,
 }) => {
   const total = memories ? memories.length : 0;
-  // Always guarantee a valid memory object from the array
+  // Always guarantee a valid index into the array
   const safeIndex = total > 0 ? Math.max(0, Math.min(currentIndex, total - 1)) : 0;
   const current = memories && memories[safeIndex] ? memories[safeIndex] : null;
 
@@ -112,7 +112,7 @@ export const PhotoLightbox: React.FC<PhotoLightboxProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex flex-col items-center justify-between bg-gradient-to-b from-[#030408] via-[#050C1B]/95 to-[#030408] backdrop-blur-2xl p-3 sm:p-6 animate-in fade-in duration-200 select-none overflow-hidden"
+      className="fixed inset-0 z-50 bg-[#030408]/95 backdrop-blur-2xl overflow-hidden select-none"
       role="dialog"
       aria-label="Full-screen Memory Photo Viewer"
       aria-modal="true"
@@ -120,8 +120,8 @@ export const PhotoLightbox: React.FC<PhotoLightboxProps> = ({
       {/* Background Click to Close */}
       <div className="absolute inset-0 z-0" onClick={onClose} />
 
-      {/* TOP CONTROLS BAR */}
-      <div className="relative z-30 w-full flex items-center justify-between pointer-events-auto px-1 sm:px-2 pt-1 pb-2">
+      {/* TOP CONTROLS BAR (FIXED TOP) */}
+      <div className="absolute top-0 left-0 right-0 z-30 flex items-center justify-between px-3 py-3 sm:px-6 sm:py-4 pointer-events-auto">
         {/* Left: Back Button */}
         <button
           type="button"
@@ -136,7 +136,7 @@ export const PhotoLightbox: React.FC<PhotoLightboxProps> = ({
         </button>
 
         {/* Center: Counter Indicator */}
-        <div className="flex items-center gap-2 bg-black/70 px-4 py-1.5 rounded-full border border-white/15 backdrop-blur-md">
+        <div className="flex items-center gap-2 bg-black/80 px-4 py-1.5 rounded-full border border-white/15 backdrop-blur-md">
           <span className="font-mono text-xs sm:text-sm font-semibold tracking-widest text-[#F59E0B]">
             {formatNumber(safeIndex + 1)}
           </span>
@@ -157,32 +157,33 @@ export const PhotoLightbox: React.FC<PhotoLightboxProps> = ({
         </button>
       </div>
 
-      {/* MAIN CENTER IMAGE FRAME WITH CONCRETE MIN-HEIGHT */}
+      {/* MAIN CENTER PHOTO VIEWPORT (EXPLICIT BOUNDARIES FROM TOP TO BOTTOM) */}
       <div
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
-        className="relative z-20 w-full flex-1 min-h-[60vh] max-h-[75vh] sm:max-h-[80vh] my-auto flex items-center justify-center touch-pan-y pointer-events-auto"
+        className="absolute top-[60px] bottom-[50px] sm:bottom-[90px] left-0 right-0 z-20 flex items-center justify-center p-2 sm:p-4 touch-pan-y pointer-events-auto"
       >
         {/* Left Side Mobile Tap Zone */}
         <div
           onClick={handlePrev}
-          className="absolute left-0 top-0 bottom-0 w-[25%] z-30 cursor-pointer sm:hidden"
+          className="absolute left-0 top-0 bottom-0 w-[30%] z-30 cursor-pointer sm:hidden"
           aria-label="Previous photo tap zone"
         />
 
         {/* Right Side Mobile Tap Zone */}
         <div
           onClick={handleNext}
-          className="absolute right-0 top-0 bottom-0 w-[25%] z-30 cursor-pointer sm:hidden"
+          className="absolute right-0 top-0 bottom-0 w-[30%] z-30 cursor-pointer sm:hidden"
           aria-label="Next photo tap zone"
         />
 
-        {/* Direct HTML5 Photograph Rendering with Guaranteed Dimensions */}
+        {/* Direct HTML5 Photo Rendering inside Guaranteed Bounding Box */}
         <img
+          key={current.image}
           src={current.image}
           alt={`Blue Boys Abbettu memory photograph ${safeIndex + 1}`}
           className={cn(
-            "max-h-[72vh] sm:max-h-[78vh] max-w-[92vw] sm:max-w-[85vw] w-auto h-auto object-contain drop-shadow-2xl rounded-sm select-none pointer-events-auto relative z-10 transition-opacity duration-150 ease-out",
+            "max-h-full max-w-full w-auto h-auto object-contain drop-shadow-2xl rounded-sm select-none relative z-10 transition-opacity duration-150 ease-out",
             isChanging ? "opacity-0" : "opacity-100"
           )}
         />
@@ -212,8 +213,7 @@ export const PhotoLightbox: React.FC<PhotoLightboxProps> = ({
       </button>
 
       {/* MOBILE MINIMAL PROGRESS BAR & SWIPE PROMPT (HIDDEN ON DESKTOP) */}
-      <div className="sm:hidden relative z-30 w-full flex flex-col items-center justify-center gap-1.5 py-1.5 pointer-events-auto">
-        {/* Subtle Warm Gold to Blue Progress Bar */}
+      <div className="sm:hidden absolute bottom-0 left-0 right-0 z-30 flex flex-col items-center justify-center gap-1 pb-3 pointer-events-auto">
         <div className="w-36 h-1 rounded-full bg-white/10 overflow-hidden">
           <div
             className="h-full bg-gradient-to-r from-[#F59E0B] via-blue-500 to-[#3B82F6] transition-all duration-300 ease-out"
@@ -226,10 +226,10 @@ export const PhotoLightbox: React.FC<PhotoLightboxProps> = ({
       </div>
 
       {/* DESKTOP BOTTOM FILM-STRIP THUMBNAIL NAVIGATOR (HIDDEN ON MOBILE) */}
-      <div className="hidden sm:block relative z-30 w-full max-w-4xl mx-auto pt-1 pointer-events-auto">
+      <div className="hidden sm:block absolute bottom-2 left-0 right-0 z-30 w-full max-w-4xl mx-auto px-4 pointer-events-auto">
         <div
           ref={filmStripRef}
-          className="w-full overflow-x-auto py-2 px-2 no-scrollbar scroll-smooth focus-ring rounded-xl bg-black/50 border border-white/10 backdrop-blur-md"
+          className="w-full overflow-x-auto py-2 px-2 no-scrollbar scroll-smooth focus-ring rounded-xl bg-black/60 border border-white/10 backdrop-blur-md"
         >
           <div className="flex items-center justify-start sm:justify-center min-w-max mx-auto gap-2">
             {memories.map((mem, idx) => {
