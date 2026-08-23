@@ -20,10 +20,9 @@ export const PhotoLightbox: React.FC<PhotoLightboxProps> = ({
   onClose,
   onNavigate,
 }) => {
-  const total = memories.length;
-  // Always guarantee a valid memory object
+  const total = memories ? memories.length : 0;
   const safeIndex = total > 0 ? Math.max(0, Math.min(currentIndex, total - 1)) : 0;
-  const current = memories[safeIndex] || memories[0];
+  const current = memories && memories[safeIndex] ? memories[safeIndex] : null;
 
   const [touchStartX, setTouchStartX] = useState<number | null>(null);
   const [isChanging, setIsChanging] = useState<boolean>(false);
@@ -37,7 +36,7 @@ export const PhotoLightbox: React.FC<PhotoLightboxProps> = ({
       setTimeout(() => {
         onNavigate(newIndex);
         setIsChanging(false);
-      }, 120);
+      }, 100);
     },
     [isChanging, total, onNavigate]
   );
@@ -157,7 +156,7 @@ export const PhotoLightbox: React.FC<PhotoLightboxProps> = ({
         </button>
       </div>
 
-      {/* MAIN CENTER IMAGE FRAME WITH DIRECT <img> TO GUARANTEE ZERO COLLAPSE */}
+      {/* MAIN CENTER IMAGE FRAME */}
       <div
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
@@ -166,28 +165,28 @@ export const PhotoLightbox: React.FC<PhotoLightboxProps> = ({
         {/* Left Side Mobile Tap Zone */}
         <div
           onClick={handlePrev}
-          className="absolute left-0 top-0 bottom-0 w-[30%] z-30 cursor-pointer sm:hidden"
+          className="absolute left-0 top-0 bottom-0 w-[25%] z-30 cursor-pointer sm:hidden"
           aria-label="Previous photo tap zone"
         />
 
         {/* Right Side Mobile Tap Zone */}
         <div
           onClick={handleNext}
-          className="absolute right-0 top-0 bottom-0 w-[30%] z-30 cursor-pointer sm:hidden"
+          className="absolute right-0 top-0 bottom-0 w-[25%] z-30 cursor-pointer sm:hidden"
           aria-label="Next photo tap zone"
         />
 
         {/* Photograph Container */}
         <div
           className={cn(
-            "relative w-full h-full flex items-center justify-center transition-all duration-200 ease-out",
-            isChanging ? "opacity-0 scale-[0.985]" : "opacity-100 scale-100"
+            "relative w-full h-full flex items-center justify-center transition-opacity duration-200 ease-out",
+            isChanging ? "opacity-0" : "opacity-100"
           )}
         >
           <img
             src={current.image}
             alt={`Blue Boys Abbettu memory photograph ${safeIndex + 1}`}
-            className="max-h-[75vh] sm:max-h-[80vh] max-w-full w-auto h-auto object-contain drop-shadow-2xl rounded-sm"
+            className="max-h-[72vh] sm:max-h-[78vh] max-w-[95vw] sm:max-w-[85vw] w-auto h-auto object-contain drop-shadow-2xl rounded-sm select-none pointer-events-auto"
           />
         </div>
       </div>
