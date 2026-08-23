@@ -13,7 +13,7 @@ export const Header: React.FC = () => {
   const navLinks = [
     { name: "Story", href: "#story" },
     { name: "Team", href: "#team" },
-    { name: "Achievements", href: "#achievements" },
+    { name: "Achievements & Memories", href: "#achievements" },
     { name: "Contact", href: "#contact" },
   ];
 

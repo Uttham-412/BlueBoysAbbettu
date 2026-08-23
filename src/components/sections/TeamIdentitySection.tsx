@@ -12,19 +12,19 @@ export const TeamIdentitySection: React.FC = () => {
     {
       number: "01",
       title: "BROTHERHOOD",
-      desc: "24 individuals united as one relentless collective, bound by trust, loyalty, and shared ambition.",
+      desc: "What started in 2009 grew into something much bigger than a team. Through the years, Blue Boys Abbettu has brought friends together, built strong bonds, and created a brotherhood that continues beyond the game.",
       icon: <Users className="w-5 h-5 text-electric" />,
     },
     {
       number: "02",
-      title: "HERITAGE",
-      desc: "Rooted in Abbettu. Built on years of shared history, community pride, and unyielding spirit.",
+      title: "OUR ROOTS",
+      desc: "Founded in Abbettu in 2009, Blue Boys carries the memories, friendships, and spirit of the people who have been part of this journey. The years have changed, but the bond has stayed the same.",
       icon: <MapPin className="w-5 h-5 text-electric" />,
     },
     {
       number: "03",
-      title: "PURSUIT",
-      desc: "Striving for excellence in every tournament, every match, and every milestone we conquer together.",
+      title: "THE JOURNEY",
+      desc: "From the early days to today, every match, celebration, win, and difficult moment has become part of our story. We keep moving forward together, carrying the Blue Boys name with pride.",
       icon: <Trophy className="w-5 h-5 text-electric" />,
     },
   ];
@@ -122,4 +122,3 @@ export const TeamIdentitySection: React.FC = () => {
     </section>
   );
 };
-
