@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
 const sansFont = Plus_Jakarta_Sans({
@@ -38,6 +39,7 @@ export default function RootLayout({
     <html lang="en" className={`${sansFont.variable} ${monoFont.variable} dark`}>
       <body className="bg-background text-content-primary antialiased min-h-screen flex flex-col selection:bg-electric/25 selection:text-white">
         {children}
+        <Analytics />
       </body>
     </html>
   );
